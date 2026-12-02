@@ -7,7 +7,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_experimental.graph_transformers import LLMGraphTransformer
 
-from rags._llm import (
+from core._llm import (
     get_db_path,
     get_llm,
     load_documents,

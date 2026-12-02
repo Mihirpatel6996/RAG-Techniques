@@ -5,7 +5,7 @@ from langchain.retrievers.document_compressors import LLMChainExtractor
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-from rags._llm import get_llm, load_or_build_vectorstore, run_cli
+from core._llm import get_llm, load_or_build_vectorstore, run_cli
 
 VARIANT = "rerank_rag"
 

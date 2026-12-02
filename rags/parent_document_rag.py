@@ -5,7 +5,7 @@ from langchain.storage import LocalFileStore
 from langchain.storage._lc_store import create_kv_docstore
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from rags._llm import (
+from core._llm import (
     get_db_path,
     get_llm,
     get_vectorstore,

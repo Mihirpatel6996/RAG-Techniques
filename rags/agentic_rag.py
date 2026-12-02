@@ -3,7 +3,7 @@
 from langchain_core.tools import tool
 from langgraph.prebuilt import create_react_agent
 
-from rags._llm import get_llm, load_or_build_vectorstore, run_cli
+from core._llm import get_llm, load_or_build_vectorstore, run_cli
 
 VARIANT = "agentic_rag"
 

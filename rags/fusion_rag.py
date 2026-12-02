@@ -1,35 +1,12 @@
 """Multi-query retrieval with reciprocal-rank fusion."""
 
-from collections.abc import Sequence
-
-from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-from rags._llm import get_llm, load_or_build_vectorstore, run_cli
+from core._llm import get_llm, load_or_build_vectorstore, run_cli
+from retrieval.hybrid_retrieval import reciprocal_rank_fusion
 
 VARIANT = "fusion_rag"
-
-
-def reciprocal_rank_fusion(
-    result_lists: Sequence[Sequence[Document]],
-    rank_constant: int = 60,
-) -> list[Document]:
-    """Merge ranked result lists and remove duplicate passages."""
-    scores: dict[tuple[str, str], float] = {}
-    documents: dict[tuple[str, str], Document] = {}
-    for result_list in result_lists:
-        for rank, document in enumerate(result_list, start=1):
-            key = (
-                str(document.metadata.get("source", "")),
-                document.page_content,
-            )
-            documents.setdefault(key, document)
-            scores[key] = scores.get(key, 0.0) + 1 / (rank_constant + rank)
-    return [
-        documents[key]
-        for key in sorted(scores, key=lambda item: scores[item], reverse=True)
-    ]
 
 
 def run(query: str, rebuild: bool = False) -> str:
