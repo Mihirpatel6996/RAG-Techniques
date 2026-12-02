@@ -65,49 +65,78 @@ documents. Each vector index is stored separately at
 
 The runnable techniques share model, document, embedding, vector-store, and
 CLI helpers from `core._llm`, while each applies its own retrieval or reasoning
-strategy. The separate reusable pipeline exposes configurable ingestion,
-chunking, storage, and retrieval helpers.
+strategy. The separate reusable pipeline exposes the configurable ingestion,
+chunking, storage, and retrieval options shown below.
 
 ```mermaid
 flowchart TB
-    CliDocs["CLI documents<br/>.md, .rst, .txt"] --> Core["core._llm<br/>load, split, embed, store, and model helpers"]
-    PipelineDocs[Source documents] --> Ingestion["ingestion<br/>multi-format loaders"]
-    Ingestion --> Chunking["chunking<br/>structure-aware and semantic"]
-    Chunking --> Storing["storing<br/>Chroma, FAISS, Qdrant, hybrid"]
-    Storing --> Retrieval["retrieval<br/>vector, BM25, hybrid, compression, ensemble"]
+    subgraph Pipeline["Composable reusable pipeline"]
+        Sources["Input files<br/>.md, .rst, .txt, .pdf, .docx<br/>.csv, .xls, .xlsm, .xlsx<br/>.bmp, .gif, .jpeg, .jpg, .png, .tif, .tiff"]
+        Sources --> Ingestion["ingestion<br/>text and PDF loaders<br/>DOCX loader<br/>spreadsheet/table loader<br/>image OCR and vision"]
 
-    Query([Question]) --> Simple["Simple RAG"]
-    Query --> Corrective["Corrective RAG"]
-    Query --> Self["Self-RAG"]
-    Query --> Graph["Graph RAG"]
-    Query --> Sequential["Sequential RAG"]
-    Query --> Agentic["Agentic RAG"]
-    Query --> HyDE["HyDE"]
-    Query --> Fusion["Fusion RAG"]
-    Query --> Parent["Parent-Document RAG"]
-    Query --> Rerank["Rerank RAG"]
+        Ingestion --> Chunking{"Choose a chunking strategy"}
+        Chunking --> Headings["Heading-based"]
+        Chunking --> Paragraphs["Paragraph-based"]
+        Chunking --> Tables["Table-aware"]
+        Chunking --> Bullets["Bullet-point"]
+        Chunking --> Semantic["Embedding-based semantic"]
 
-    Core -. shared helpers .-> Simple
+        Headings --> Storage{"Choose a storage backend"}
+        Paragraphs --> Storage
+        Tables --> Storage
+        Bullets --> Storage
+        Semantic --> Storage
+        Storage --> Chroma["Chroma"]
+        Storage --> FAISS["FAISS"]
+        Storage --> Qdrant["Qdrant"]
+        Storage --> HybridStore["Hybrid store<br/>dense + BM25"]
+
+        Chroma --> Retrieval{"Choose or combine retrieval"}
+        FAISS --> Retrieval
+        Qdrant --> Retrieval
+        HybridStore --> Retrieval
+        Retrieval --> Vector["Vector search"]
+        Retrieval --> BM25["Sparse / BM25"]
+        Retrieval --> HybridSearch["Hybrid search"]
+        Retrieval --> RRF["Reciprocal-rank fusion"]
+        Retrieval --> Compression["Contextual compression"]
+        Retrieval --> Ensemble["Weighted ensemble"]
+    end
+
+    subgraph Examples["Runnable RAG technique examples"]
+        Query([Question]) --> Simple["Simple RAG"]
+        Query --> Corrective["Corrective RAG"]
+        Query --> Self["Self-RAG"]
+        Query --> Graph["Graph RAG"]
+        Query --> Sequential["Sequential RAG"]
+        Query --> Agentic["Agentic RAG"]
+        Query --> HyDE["HyDE"]
+        Query --> FusionRAG["Fusion RAG"]
+        Query --> Parent["Parent-Document RAG"]
+        Query --> Rerank["Rerank RAG"]
+
+        Simple --> Answer([Answer])
+        Corrective --> Answer
+        Self --> Answer
+        Graph --> Answer
+        Sequential --> Answer
+        Agentic --> Answer
+        HyDE --> Answer
+        FusionRAG --> Answer
+        Parent --> Answer
+        Rerank --> Answer
+    end
+
+    Core["core._llm<br/>LLM, embeddings, document helpers,<br/>Chroma helpers, CLI"] -. shared helpers .-> Simple
     Core -. shared helpers .-> Corrective
     Core -. shared helpers .-> Self
     Core -. shared helpers .-> Graph
     Core -. shared helpers .-> Sequential
     Core -. shared helpers .-> Agentic
     Core -. shared helpers .-> HyDE
-    Core -. shared helpers .-> Fusion
+    Core -. shared helpers .-> FusionRAG
     Core -. shared helpers .-> Parent
     Core -. shared helpers .-> Rerank
-
-    Simple --> Answer([Answer])
-    Corrective --> Answer
-    Self --> Answer
-    Graph --> Answer
-    Sequential --> Answer
-    Agentic --> Answer
-    HyDE --> Answer
-    Fusion --> Answer
-    Parent --> Answer
-    Rerank --> Answer
 ```
 
 ## Technique flows
