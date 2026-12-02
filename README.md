@@ -29,6 +29,12 @@ on first use.
 Put `.md`, `.rst`, or `.txt` source documents in `data\`. Empty files and other
 file types are ignored.
 
+The reusable pipeline modules also support PDF, image, CSV/XLS/XLSX, and DOCX
+input through `ingestion.multi_format_ingestion`. Image ingestion uses
+Tesseract OCR and Gemini Vision; install the Tesseract executable separately
+and configure `GOOGLE_API_KEY`. The existing RAG command-line examples continue
+to index only `.md`, `.rst`, and `.txt` files.
+
 ## Run a technique
 
 Run each example as a Python module from the repository root. The first run
@@ -54,6 +60,55 @@ documents. Each vector index is stored separately at
 | `rags.fusion_rag` | Multi-query retrieval with reciprocal-rank fusion |
 | `rags.parent_document_rag` | Child-chunk search with persistent parent documents |
 | `rags.rerank_rag` | Contextual compression with an LLM chain extractor |
+
+## Overall architecture
+
+The runnable techniques share model, document, embedding, vector-store, and
+CLI helpers from `core._llm`, while each applies its own retrieval or reasoning
+strategy. The separate reusable pipeline exposes configurable ingestion,
+chunking, storage, and retrieval helpers.
+
+```mermaid
+flowchart TB
+    CliDocs["CLI documents<br/>.md, .rst, .txt"] --> Core["core._llm<br/>load, split, embed, store, and model helpers"]
+    PipelineDocs[Source documents] --> Ingestion["ingestion<br/>multi-format loaders"]
+    Ingestion --> Chunking["chunking<br/>structure-aware and semantic"]
+    Chunking --> Storing["storing<br/>Chroma, FAISS, Qdrant, hybrid"]
+    Storing --> Retrieval["retrieval<br/>vector, BM25, hybrid, compression, ensemble"]
+
+    Query([Question]) --> Simple["Simple RAG"]
+    Query --> Corrective["Corrective RAG"]
+    Query --> Self["Self-RAG"]
+    Query --> Graph["Graph RAG"]
+    Query --> Sequential["Sequential RAG"]
+    Query --> Agentic["Agentic RAG"]
+    Query --> HyDE["HyDE"]
+    Query --> Fusion["Fusion RAG"]
+    Query --> Parent["Parent-Document RAG"]
+    Query --> Rerank["Rerank RAG"]
+
+    Core -. shared helpers .-> Simple
+    Core -. shared helpers .-> Corrective
+    Core -. shared helpers .-> Self
+    Core -. shared helpers .-> Graph
+    Core -. shared helpers .-> Sequential
+    Core -. shared helpers .-> Agentic
+    Core -. shared helpers .-> HyDE
+    Core -. shared helpers .-> Fusion
+    Core -. shared helpers .-> Parent
+    Core -. shared helpers .-> Rerank
+
+    Simple --> Answer([Answer])
+    Corrective --> Answer
+    Self --> Answer
+    Graph --> Answer
+    Sequential --> Answer
+    Agentic --> Answer
+    HyDE --> Answer
+    Fusion --> Answer
+    Parent --> Answer
+    Rerank --> Answer
+```
 
 ## Technique flows
 
@@ -190,3 +245,26 @@ flowchart LR
 ```
 
 Run focused tests with `python -m pytest`.
+
+## Reusable pipeline
+
+The `core` package provides shared Gemini, embeddings, Chroma, and document
+helpers. Use the ingestion router to load files, then select a chunker and
+store:
+
+```python
+from chunking import chunk_by_headings
+from ingestion import ingest_directory
+from storing import store_in_chroma
+
+documents = ingest_directory("data")
+chunks = chunk_by_headings(documents)
+store_in_chroma(chunks, collection_name="project_docs")
+```
+
+Other chunkers are available for paragraphs, tables, bullet points, and
+embedding-based semantic boundaries. The `storing` package includes Chroma,
+local FAISS, local Qdrant, and dense-plus-BM25 storage. The `retrieval` package
+provides vector, BM25, reciprocal-rank hybrid, contextual compression, and
+weighted ensemble retrieval helpers. FAISS and Qdrant data can be reopened
+with `load_faiss_store` and `load_qdrant_store`.
