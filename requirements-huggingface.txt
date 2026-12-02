@@ -1,0 +1,5 @@
+-r requirements.txt
+langchain-huggingface>=0.1,<1.0
+sentence-transformers>=3.0,<4.0
+torch>=2.4,<2.5
+transformers>=4.41,<5.0
