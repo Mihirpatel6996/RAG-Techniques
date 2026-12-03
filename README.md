@@ -70,73 +70,39 @@ chunking, storage, and retrieval options shown below.
 
 ```mermaid
 flowchart TB
-    subgraph Pipeline["Composable reusable pipeline"]
-        Sources["Input files<br/>.md, .rst, .txt, .pdf, .docx<br/>.csv, .xls, .xlsm, .xlsx<br/>.bmp, .gif, .jpeg, .jpg, .png, .tif, .tiff"]
-        Sources --> Ingestion["ingestion<br/>text and PDF loaders<br/>DOCX loader<br/>spreadsheet/table loader<br/>image OCR and vision"]
+    subgraph Pipeline["REUSABLE PIPELINE - compose the stages"]
+        direction LR
+        Sources["INPUT FILES<br/>.md .rst .txt | PDF | DOCX<br/>CSV XLS XLSM XLSX<br/>BMP GIF JPEG JPG PNG TIF TIFF"]
+        Ingestion["INGESTION<br/>text | PDF | DOCX<br/>spreadsheets | image OCR / vision"]
+        Chunking["CHUNKING<br/>headings | paragraphs<br/>tables | bullets | semantic"]
+        Storage["STORAGE<br/>Chroma | FAISS<br/>Qdrant | hybrid"]
+        Retrieval["RETRIEVAL<br/>vector | BM25 | hybrid<br/>RRF | compression | ensemble"]
 
-        Ingestion --> Chunking{"Choose a chunking strategy"}
-        Chunking --> Headings["Heading-based"]
-        Chunking --> Paragraphs["Paragraph-based"]
-        Chunking --> Tables["Table-aware"]
-        Chunking --> Bullets["Bullet-point"]
-        Chunking --> Semantic["Embedding-based semantic"]
-
-        Headings --> Storage{"Choose a storage backend"}
-        Paragraphs --> Storage
-        Tables --> Storage
-        Bullets --> Storage
-        Semantic --> Storage
-        Storage --> Chroma["Chroma"]
-        Storage --> FAISS["FAISS"]
-        Storage --> Qdrant["Qdrant"]
-        Storage --> HybridStore["Hybrid store<br/>dense + BM25"]
-
-        Chroma --> Retrieval{"Choose or combine retrieval"}
-        FAISS --> Retrieval
-        Qdrant --> Retrieval
-        HybridStore --> Retrieval
-        Retrieval --> Vector["Vector search"]
-        Retrieval --> BM25["Sparse / BM25"]
-        Retrieval --> HybridSearch["Hybrid search"]
-        Retrieval --> RRF["Reciprocal-rank fusion"]
-        Retrieval --> Compression["Contextual compression"]
-        Retrieval --> Ensemble["Weighted ensemble"]
+        Sources --> Ingestion --> Chunking --> Storage --> Retrieval
     end
 
-    subgraph Examples["Runnable RAG technique examples"]
-        Query([Question]) --> Simple["Simple RAG"]
-        Query --> Corrective["Corrective RAG"]
-        Query --> Self["Self-RAG"]
-        Query --> Graph["Graph RAG"]
-        Query --> Sequential["Sequential RAG"]
-        Query --> Agentic["Agentic RAG"]
-        Query --> HyDE["HyDE"]
-        Query --> FusionRAG["Fusion RAG"]
-        Query --> Parent["Parent-Document RAG"]
-        Query --> Rerank["Rerank RAG"]
+    subgraph Examples["RUNNABLE RAG EXAMPLES"]
+        direction LR
+        Query([QUESTION])
+        Core["SHARED CORE - core._llm<br/>LLM | embeddings | document / vector helpers"]
+        Techniques["TECHNIQUES<br/>Simple | Corrective | Self | Graph | Sequential<br/>Agentic | HyDE | Fusion | Parent-Document | Rerank"]
+        Answer([ANSWER])
 
-        Simple --> Answer([Answer])
-        Corrective --> Answer
-        Self --> Answer
-        Graph --> Answer
-        Sequential --> Answer
-        Agentic --> Answer
-        HyDE --> Answer
-        FusionRAG --> Answer
-        Parent --> Answer
-        Rerank --> Answer
+        Query --> Techniques --> Answer
+        Core -. shared helpers .-> Techniques
     end
 
-    Core["core._llm<br/>LLM, embeddings, document helpers,<br/>Chroma helpers, CLI"] -. shared helpers .-> Simple
-    Core -. shared helpers .-> Corrective
-    Core -. shared helpers .-> Self
-    Core -. shared helpers .-> Graph
-    Core -. shared helpers .-> Sequential
-    Core -. shared helpers .-> Agentic
-    Core -. shared helpers .-> HyDE
-    Core -. shared helpers .-> FusionRAG
-    Core -. shared helpers .-> Parent
-    Core -. shared helpers .-> Rerank
+    classDef source fill:#EAF2FF,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef stage fill:#E8F7F1,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef core fill:#F3E8FF,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef techniques fill:#FFF7E6,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef endpoint fill:#ECFDF5,stroke:#16A34A,color:#14532D,stroke-width:2px
+
+    class Sources source
+    class Ingestion,Chunking,Storage,Retrieval stage
+    class Core core
+    class Techniques techniques
+    class Query,Answer endpoint
 ```
 
 ## Technique flows
