@@ -1,4 +1,4 @@
-# RAG-Techniques
+# RAG-Techniques 
 
 Runnable examples of ten retrieval-augmented generation techniques built with
 LangChain, LangGraph, Chroma, and Gemini.
